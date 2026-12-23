@@ -373,10 +373,31 @@ def page_data(home):
                 lv=lv, LO=LO, LT=LT, lpk=lpk, apps=apps, peak_d=peak_d, day_sess=day_sess, day_mem=day_mem, first=first, days=days)
 
 
+def waiting_page(done, need=60):
+    """What the page shows during the first hour, before there is enough to say anything."""
+    left = max(1, need - done)
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="60">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Memory Monitor: {done} of {need} readings</title>
+<style>:root{{color-scheme:light dark}}body{{font:18px/1.5 -apple-system,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;padding:0 24px}}
+main{{max-width:30em}}progress{{width:100%;height:18px;accent-color:#f5b92e}}</style></head><body><main>
+<h1>Measuring your Mac</h1><progress max="{need}" value="{done}"></progress>
+<p><b>{done} of {need} readings.</b> It takes one a minute, so your page appears in about {left} minute{"" if left == 1 else "s"} of the Mac being awake.</p>
+<p>Leave this open or come back later: it refreshes by itself. For advice on what to buy, give it a normal working week.</p>
+</main></body></html>"""
+
+
 hs = os.path.join(HOME, "history_sessions.csv")
 if not os.path.exists(hs) or time.strftime("%M") == "00":
     subprocess.run([sys.executable, os.path.join(HOME, "backfill_sessions.py")], capture_output=True)
-globals().update(page_data(HOME))
+_data = page_data(HOME)
+if _data is None:
+    with open(LOG) as f:
+        _done = sum(l.count(",") == 5 for l in f)
+    with open(OUT + ".tmp", "w") as f:
+        f.write(waiting_page(_done))
+    os.replace(OUT + ".tmp", OUT)
+    sys.exit(0)
+globals().update(_data)
 mood, word, tone = (("unknown", "swap rate unavailable", "#8793a9") if out_mb is None else
                     ("calm", "calm", "#34d399") if out_mb < 5 else
                     ("tight", "swapping a little", "#fbbf24") if out_mb < 100 else
