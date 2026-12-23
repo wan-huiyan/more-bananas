@@ -91,6 +91,8 @@ cd more-bananas/skills/more-bananas
 ./install.sh --dock
 ```
 
+**It does not have to stay for ever.** Once you have your answer, run `./finish.sh` in the same folder. It saves the final page to your Desktop as `memory-answer-<date>.html`, checks that copy, and only then removes the background job and the Dock app. Your readings stay in `~/memlog/`.
+
 The page opens in your browser and a **Memory Monitor** buddy appears in your Dock. That's it: leave it running through a normal busy week.
 
 **With Claude Code**, install it as a plugin and ask Claude to set it up:
@@ -100,7 +102,7 @@ claude plugin marketplace add wan-huiyan/more-bananas
 claude plugin install more-bananas@wan-huiyan-more-bananas
 ```
 
-Then say: *"install more-bananas"*. Claude runs the installer with the Dock buddy and opens the page.
+Then say: *"install more-bananas"*. Claude runs the installer with the Dock buddy and opens the page. Once you have your answer, say *"I have my answer"*: Claude saves the final page to your Desktop and removes the background job and the Dock app.
 
 <details>
 <summary>Options and removal</summary>
@@ -109,6 +111,8 @@ Then say: *"install more-bananas"*. Claude runs the installer with the Dock budd
 ./install.sh --dock                       # add a Memory Monitor app to the Dock
 ./install.sh --drive-backup               # copy readings to My Drive/Memory Monitor every 15 min
 ./install.sh --history-from 2026-10-01    # ignore Claude Code session history before a date
+./finish.sh                               # save the final page to the Desktop, then stop and remove it
+./finish.sh ~/Documents                   # the same, saved somewhere else
 ./uninstall.sh                            # stop it, keep the readings in ~/memlog
 ./uninstall.sh --purge                    # stop it and delete the readings
 ```
@@ -133,7 +137,7 @@ Re-running `install.sh` upgrades the code and keeps your readings and settings. 
 | ⏱️ **The background job** | `~/Library/LaunchAgents/com.memlog.monitor.plist`, run by macOS every 60 seconds, including after a restart. Errors go to `~/memlog/error.log`. |
 | ☁️ **Backup** (with `--drive-backup`) | `My Drive/Memory Monitor/` in Google Drive, every 15 minutes |
 
-`uninstall.sh` removes the Dock app, the Desktop shortcut and the background job; `--purge` also deletes `~/memlog`.
+`finish.sh` saves the final page first, then does what `uninstall.sh` does: it removes the Dock app, the Desktop shortcut and the background job. `uninstall.sh --purge` also deletes `~/memlog`. A buddy pinned to the Dock may stay as an empty icon until you drag it off.
 
 ## Using it
 
@@ -164,12 +168,14 @@ skills/more-bananas/
 ├── SKILL.md            what Claude reads when you ask it to install or explain the monitor
 ├── install.sh          sets up ~/memlog, the launchd job, the Desktop link and the Dock app
 ├── uninstall.sh
+├── finish.sh           saves the final page, then runs uninstall.sh
 └── app/
     ├── memlog.py       takes a reading, writes the CSVs, rebuilds the page
     ├── report.py       the page: tabs, charts, recommendation
     ├── hotpanel.py     the Hot & slow tab
     ├── heat.swift      reads chip temperature, fan speed and macOS's heat level (built at install)
     ├── buddy.py        the mascot, the buddy yard, the sparkles
+    ├── export.py       the saved copy of the page that finish.sh makes
     └── backfill_sessions.py   session history from ~/.claude/projects transcripts
 ```
 
