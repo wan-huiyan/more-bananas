@@ -15,7 +15,7 @@ Nothing is sent anywhere. Everything lives in `~/memlog/` (readings as CSV, the 
 
 1. **What to buy**: the processor, RAM and storage to buy. RAM = highest memory need ever recorded × 1.25, rounded up
    to a size Macs are sold in (16/24/32/36/48/64/96/128 GB); a budget pick = smallest size that covered 99%
-   of working minutes (Monday to Friday, 9am to 7pm by default; see Working hours below). Shows the share of working minutes each size would have handled,
+   of the minutes counted (every hour the Mac was on, or working hours only; see Working hours below). Shows the share of those minutes each size would have handled,
    and how many working days are measured (goal 10).
    Processors: a first-guess chip = fewest cores (8 to 16) that would have kept up in 9 working minutes of 10,
    where "kept up" means the 1-minute load average was at or below the core count. Storage = current disk use × 1.5.
@@ -72,9 +72,9 @@ Options (all optional, can be re-run any time; re-running upgrades the code and 
 
 Settings live in `~/memlog/config.json` and can be edited by hand.
 
-**Working hours.** By default every tab counts only working hours: `"work_hours": [9, 19]` and
-`"work_days": [0, 1, 2, 3, 4]` (Monday is 0) in config.json. A switch at the bottom of every tab opens the
-all-hours page (`~/memlog/memory-report-all.html`), built beside it from the same readings. Time the Mac is off or
+**Working hours.** The page opens on all hours. A switch at the bottom of every tab opens the working-hours page
+(`~/memlog/memory-report-work.html`), built beside it from the same readings. It counts `"work_hours": [9, 19]` and
+`"work_days": [0, 1, 2, 3, 4]` (Monday is 0) from config.json. Time the Mac is off or
 asleep is never counted: nothing is measured then, and the first reading after a gap of more than 5 minutes records
 no swap, disk or network rate instead of an average over the gap.
 
