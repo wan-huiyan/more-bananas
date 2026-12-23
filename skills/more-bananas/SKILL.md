@@ -1,6 +1,6 @@
 ---
 name: more-bananas
-description: Install a cute, always-on memory monitor on a Mac that records RAM and swap every minute and builds a self-updating page arguing whether the laptop is big enough, with a measured RAM recommendation. Use when someone says their Mac is slow or runs out of memory, wants to know how much RAM they need, wants evidence for a laptop upgrade, or asks to install, update, configure or remove "more-bananas", the "memory monitor" or the "Too Small a Mac" page. macOS only.
+description: Install a cute, always-on memory monitor on a Mac that records RAM and swap every minute and builds a self-updating page arguing whether the laptop is big enough, with a measured RAM recommendation. Use when someone says their Mac is slow or runs out of memory, wants to know how much RAM they need, wants evidence for a laptop upgrade, or asks to install, update, configure or remove "more-bananas", the "memory monitor" or the "Too Small a Mac" page, or says "I have my answer" or that they are done measuring. macOS only.
 ---
 
 # more-bananas 🍌 (Mac memory monitor)
@@ -83,6 +83,21 @@ live: the buddy in their Dock (`~/Applications/Memory Monitor.app`) opens the pa
 `~/memlog/memory-report.html` with a Desktop shortcut; readings and settings are in `~/memlog/`. Also tell them
 the first useful answer needs at least one normal busy working day of readings; the recommendation firms up
 as days accumulate.
+
+## "I have my answer"
+
+Measuring is for one purchase decision, so end it once the owner has decided. When they say "I have my answer", "I'm
+done measuring" or ask to stop the monitor but keep the result, run from this skill's folder:
+
+```bash
+./finish.sh             # or ./finish.sh <folder>
+```
+
+It rebuilds the page, saves it to the Desktop as `memory-answer-<date>.html` (and `-working-hours.html` once there are
+working-hours readings), checks the saved copy, and only then removes the background job, the Dock app and the Desktop
+link. The saved page does not reload and needs nothing in `~/memlog/`. The readings stay there. If it stops with an
+error, nothing was removed unless it says otherwise: read the message, do not remove things by hand to get past it.
+Tell the owner where the saved page is, and that a pinned Dock icon may need dragging off.
 
 ## Remove
 
