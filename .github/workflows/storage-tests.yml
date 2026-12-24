@@ -8,3 +8,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover -s tests -v
+  python39:
+    # Apple's command line tools ship Python 3.9, which install.sh uses on a plain Mac.
+    # ubuntu-latest (26.04) no longer offers 3.9.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.9" }
+      - run: python -m unittest discover -s tests -v

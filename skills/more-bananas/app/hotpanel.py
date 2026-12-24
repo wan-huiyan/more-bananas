@@ -240,6 +240,7 @@ def heat_section(home, today):
                 "names": {s["k"]: "Processors: work waiting" if s["k"] == "cpu" else s["name"] for s in STRIPS}, "units": {s["k"]: s["unit"] for s in STRIPS}}
         note = (f'<p class="note en" style="--n:5">Temperature, fan, graphics and disk are measured from {e(lab(rawmin[first_i]))}{" today" if when == "Today" else ""}; processors and memory from earlier.</p>'
                 if first_i is not None and first_i > 30 else "")
+        data_js = json.dumps(data).replace("</", "<\\/")   # outside the f-string: Python before 3.12 allows no backslash inside one
         return raw, rawmin, f"""<div class=rv data-r={r}{"" if r == 1 else " hidden"}>
 <div class=en><h2 class=big>{head}</h2></div>
 <p class="lede en" style="--n:1">Each strip is one thing, {"minute by minute" if b == 1 else f"each point the busiest minute of {b}"}. Above the dotted line it starts to make the Mac hot, loud or slow, and that part turns red. Hover any strip to read every measure {"at that minute" if b == 1 else "there"} and which apps were keeping the processors busy.</p>
@@ -248,7 +249,7 @@ __TILES__
 <div class="c chartbox en hchart" style="--n:3">
 {strips}
 <div class="tip htip"></div>
-<script type=application/json class=hdata>{json.dumps(data).replace("</", "<\\/")}</script>
+<script type=application/json class=hdata>{data_js}</script>
 </div>
 <div class="c en" style="--n:4"><small>{e(who_title)}</small>{who}</div>
 </div>

@@ -17,7 +17,7 @@
 
 <p align="center">
   <img src="docs/demo/tour.gif" width="860" alt="A recording of the page in use: clicking through what to buy, memory and processors (hovering along the chart), hot and slow, busy times by day and by hour, and what uses the Mac, switching the podium between memory and processors"/>
-  <br/><sub>Five of the six tabs, each fitting one laptop screen: what to buy, memory and processors minute by minute, hot and slow, busy times, and what uses the Mac. The first tab is the answer: on this 16 GB work laptop, 16 GB was enough in only 67% of minutes, the budget pick is 32 GB, and 48 GB covers the busiest minute (33.9 GB) with a quarter to spare. Real readings, project names replaced.</sub>
+  <br/><sub>Five of the six tabs, each fitting one laptop screen: what to buy, memory and processors minute by minute, hot and slow, busy times, and what uses the Mac. The first tab is the answer: on the author's 16 GB work laptop, 16 GB was enough in only 67% of minutes, the budget pick is 32 GB, and 48 GB covers the busiest minute (33.9 GB) with a quarter to spare. Real readings, project names replaced.</sub>
 </p>
 
 ## Why it exists
@@ -39,7 +39,7 @@ This measures instead. It reads macOS's own memory figures once a minute, keeps 
 | 📅 | **Busy times, by day and by hour** | One timeline since the history start: Claude Code sessions open at once above the line, below it the minutes something held the Mac up each day, coloured by what, then memory over your RAM. A switch shows a weekday × hour heatmap instead, opening on what held each hour up. |
 | 🧸 | **Who is using it** | A podium for the top three by processors or by memory (it follows the switch), over the same window as the list below it (now, 24 hours, 7 days or 30 days). Apps and Claude's or Codex's tools compete together, in the podium and the list: each kind of tool (test browsers, build scripts, page checks...) is its own row and opens into its scripts. Beside it, one walking banana buddy per app, per kind of Claude or Codex tool and per Claude Code session, sized by processor share or memory (whichever held the Mac up more, and it follows the switch). Every app's processor share and memory now / 24 h / 7 days / 30 days, opening on whichever held the Mac up more. |
 | 🤖 | **What uses the Mac: Claude's tools** | Claude's tools grouped into plain kinds (test browsers, page checks, cloud tools, plug-ins, build scripts, shell), each opening into its scripts and the session folder that started them, by processor share or by memory. |
-| 🪶 | **Light** | One run takes about 4 s a minute (measured on a week of readings) and stores about 2 MB of readings a day. Nothing is sent anywhere. |
+| 🪶 | **Light** | One run takes about 4 s a minute and stores about 2 MB of readings a day (measured on a week of readings on the author's Mac; yours will differ). Your readings are not sent anywhere unless you turn on the Google Drive copy. |
 | 🛟 | **Survives a dead laptop** | Optional copy of readings and page to Google Drive every 15 minutes. |
 
 ## See it in action
@@ -67,7 +67,7 @@ This measures instead. It reads macOS's own memory figures once a minute, keeps 
 </td>
 <td width="50%" valign="top" align="center">
 <img src="docs/demo/phone.png" width="260" alt="The What to buy tab on a phone-sized screen"/>
-<br/><b>📱 Works on a phone too.</b> Open the page from Google Drive (with <code>--drive-backup</code>) and swipe through the tabs.
+<br/><b>📱 Fits a phone-sized screen.</b> <code>--drive-backup</code> puts a copy of the page in Google Drive. Open that copy in a browser; a file preview may not run it.
 </td>
 </tr>
 </table>
@@ -131,7 +131,7 @@ Re-running `install.sh` upgrades the code and keeps your readings and settings. 
 | What | Where |
 |---|---|
 | 🧸 **Dock buddy** (with `--dock`) | `~/Applications/Memory Monitor.app`, pinned to your Dock. Your Dock layout is saved to `~/memlog/dock-backup.plist` first. |
-| 📄 **The page** | `~/memlog/memory-report.html`, with a shortcut on your Desktop: `~/Desktop/memory-report.html`. Opens in any browser, works offline, and the tab shows the buddy too. |
+| 📄 **The page** | `~/memlog/memory-report.html`, with a shortcut on your Desktop: `~/Desktop/memory-report.html`. Opens in any browser and the tab shows the buddy too. Works offline, with your system fonts instead of the two it otherwise loads from Google Fonts. |
 | 📊 **Your readings** | `~/memlog/*.csv`: memory, apps, swapping, Claude's tools, processor (overall and per app), heat and fan, disk and network traffic. Plain CSV, yours to keep. |
 | ⚙️ **Settings** | `~/memlog/config.json` |
 | ⏱️ **The background job** | `~/Library/LaunchAgents/com.memlog.monitor.plist`, run by macOS every 60 seconds, including after a restart. Errors go to `~/memlog/error.log`. |
@@ -153,11 +153,12 @@ Re-running `install.sh` upgrades the code and keeps your readings and settings. 
 - **History before install is partial.** Days before the monitor started come from Claude Code transcripts only; Codex and sessions idle for 30+ minutes are not counted.
 - **The chip pick is a rough guide.** Processors are measured as work waiting (the 1-minute load average over the core count), which says when the chip was the limit. The ladder counts cores only, and newer chips' cores are faster than an older Mac's, so it overstates the need; it also says nothing about graphics.
 - **The heat lines are rules of thumb.** 90 °C, a fan at 60% and 85% graphics busy are where a Mac usually feels hot, loud or slow, not limits macOS enforces. Temperature and fan need the Xcode command line tools (for `swiftc`) at install; without them those two strips stay empty. Fan speed reads blank on a Mac with no fan.
+- **It does not show what closing something frees.** It records memory for each app and each kind of Claude tool every minute, but it has no before-and-after view and no mark for when you closed a stray browser or plug-in server. To see that, compare the minutes before and after by hovering the chart.
 - **macOS only.** It reads `vm_stat`, `sysctl`, `ps`, `ioreg` and `netstat`, plus a small Swift helper for temperature and fan, and runs under launchd.
 
 ## How it works
 
-`launchd` runs `memlog.py` once a minute. It reads macOS's memory figures, groups processes into apps (and Claude Code's child processes into the session that started them), appends a row to a few CSV files in `~/memlog/`, and rebuilds one self-contained HTML page. No server, no network, no dependencies beyond the Python that ships with the Xcode command line tools.
+`launchd` runs `memlog.py` once a minute. It reads macOS's memory figures, groups processes into apps (and Claude Code's child processes into the session that started them), appends a row to a few CSV files in `~/memlog/`, and rebuilds one self-contained HTML page. No server, and no dependencies beyond the Python that ships with the Xcode command line tools (3.9 or later). Your readings stay on your Mac unless you turn on `--drive-backup`; the one thing the open page fetches is its two fonts, from Google Fonts.
 
 The storage history records the Data volume's total, filesystem-free and user-available bytes in `storage.jsonl`. These counters are not purgeable-space estimates, and shared APFS free-space changes do not identify which process or cleanup caused them. Records start when this version is installed; earlier disk history is unknown. `intervals.jsonl` records boot identity, interval boundaries and per-counter validity. A first sample, boot change, counter reset, clock reversal or gap over five minutes is unknown, not a zero rate. Older CSV rows can contain zeros from the previous collector's gap handling.
 
