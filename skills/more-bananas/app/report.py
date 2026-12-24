@@ -417,7 +417,8 @@ def render(v):
     hticks = "".join(f'<text x="{i*cw:.1f}" y="{HH + 20}" class=tk>{dt.date.fromisoformat(d).strftime("%-d %b")}</text>'
                      for i, d in enumerate(days) if d.endswith("-01") or d.endswith("-15"))
     top_days = sorted(day_sess.items(), key=lambda kv: -kv[1][0])[:5]
-    top_html = "".join(f'<li><svg viewBox="0 0 30 46" aria-hidden=true>{mini(15, 45, 44, suit="#e5484d")}</svg><b>{k_}</b><span>sessions<br><i>{dt.date.fromisoformat(d).strftime("%a %-d %b")}</i><br><i class={"ovh" if d in v["day_mem"] else "ovn"}>{f"+{max(v['day_mem'][d][0] - TOTAL, 0):.1f} GB over {TOTAL:.0f}" if d in v["day_mem"] else "memory not measured"}</i></span></li>'
+    dmax = v["day_mem"]
+    top_html = "".join(f'<li><svg viewBox="0 0 30 46" aria-hidden=true>{mini(15, 45, 44, suit="#e5484d")}</svg><b>{k_}</b><span>sessions<br><i>{dt.date.fromisoformat(d).strftime("%a %-d %b")}</i><br><i class={"ovh" if d in v["day_mem"] else "ovn"}>{f"+{max(dmax[d][0] - TOTAL, 0):.1f} GB over {TOTAL:.0f}" if d in v["day_mem"] else "memory not measured"}</i></span></li>'
                        for d, (k_, _) in top_days)
 
     # ---------- who is holding memory ----------
@@ -1196,8 +1197,8 @@ details.storagebox{{font-size:13px}} details.storagebox>.c{{border:0;padding:8px
 {verdict}
 <div class="c en ladders{" cpufirst" if cpu_first and cpu_ok else ""}" style="--n:2"><div class=lmem><small>Memory: share of {WM} each size would have handled</small><div class="list ladder meml">{ladder}</div>
 <p class=note id=rec-note style="margin-top:10px">{len(work):,} minutes measured, {HOURS_TXT}.</p></div>
-{f"""<div class=lcpu id=rec-cpu><small>Processors: share of {WM} with load at or below each core count (not a forecast)</small><div class="list ladder cpul">{cl_rows}</div>
-<p class=note style="margin-top:10px">{len(loadw):,} {WM} on {cpu_days} {day_kind} day{"s" if cpu_days != 1 else ""}, so this is a first guess. This compares load with core counts only; different chips and core types can behave differently.</p></div>""" if cpu_ok else ""}</div>
+{f'''<div class=lcpu id=rec-cpu><small>Processors: share of {WM} with load at or below each core count (not a forecast)</small><div class="list ladder cpul">{cl_rows}</div>
+<p class=note style="margin-top:10px">{len(loadw):,} {WM} on {cpu_days} {day_kind} day{"s" if cpu_days != 1 else ""}, so this is a first guess. This compares load with core counts only; different chips and core types can behave differently.</p></div>''' if cpu_ok else ""}</div>
 </div><div class=recr>
 <div class="specs buy">
 {f'<div class="c en sp" id=rec-chip style="--n:4"><svg class=spfig viewBox="0 0 {max(chip or cores, cores) * 14} 22" role=img aria-label="{cores} cores now, {chip_b} suggested">{cores_fig}</svg><div><b>{chip_b}</b><span>processor: work waited on its {cores} cores in {wait_pct:.0%} of {WM}</span></div></div>' if cpu_ok and cpu_first else ""}
@@ -1250,13 +1251,13 @@ details.storagebox{{font-size:13px}} details.storagebox>.c{{border:0;padding:8px
 <div class=en style="--n:2"><div class=usebar><div class="jtabs vtabs" role=group aria-label="Show"><button type=button class="jt vt" data-vv=apps aria-pressed=true>Apps</button><button type=button class="jt vt" data-vv=claude aria-pressed=false>Claude&#x27;s tools</button></div>{mtabs("uses", m_first)}</div>
 <div class="c podcard" id=podium-host aria-label="The three apps or coding-agent tools using the most of the processors or memory"></div>
 <div class=vv data-vv=apps>
-{f"""<div class="c jobs mbox" data-m=cpu{"" if m_first == "cpu" else " hidden"}><div class=jtabs role=group aria-label="Time window">{cuses_tabs}</div>{cuses_views}
-<p class=note style="margin-top:10px">Each app&#x27;s or tool&#x27;s share of all {cores_n} cores. Claude&#x27;s tools are split by kind; tap one to see its scripts.</p></div>""" if capps else ""}
+{f'''<div class="c jobs mbox" data-m=cpu{"" if m_first == "cpu" else " hidden"}><div class=jtabs role=group aria-label="Time window">{cuses_tabs}</div>{cuses_views}
+<p class=note style="margin-top:10px">Each app&#x27;s or tool&#x27;s share of all {cores_n} cores. Claude&#x27;s tools are split by kind; tap one to see its scripts.</p></div>''' if capps else ""}
 <div class="c jobs mbox" data-m=mem{"" if m_first == "mem" else " hidden"}><div class=jtabs role=group aria-label="Time window">{uses_tabs}</div>{uses_views}
 <p class=note style="margin-top:10px">Claude&#x27;s tools are split by kind; tap one to see its scripts and the session folder that started each.{f" The hidden test browsers peaked at {br_peak:.1f} GB this week." if br_peak >= 1 else ""}</p></div>
 </div><div class=vv data-vv=claude hidden>
-{f"""<div class="c jobs mbox" data-m=cpu{"" if m_first == "cpu" else " hidden"}><div class=jtabs role=group aria-label="Time window">{cjobs_tabs}</div>{cjobs_views}
-<p class=note style="margin-top:10px">Share of all {cores_n} cores. Tap a group to see its scripts and the Claude session folder that started each one. Tracked since {e(min(tjc) if tjc else "the next reading")}.</p></div>""" if capps else ""}
+{f'''<div class="c jobs mbox" data-m=cpu{"" if m_first == "cpu" else " hidden"}><div class=jtabs role=group aria-label="Time window">{cjobs_tabs}</div>{cjobs_views}
+<p class=note style="margin-top:10px">Share of all {cores_n} cores. Tap a group to see its scripts and the Claude session folder that started each one. Tracked since {e(min(tjc) if tjc else "the next reading")}.</p></div>''' if capps else ""}
 <div class="c jobs mbox" data-m=mem{"" if m_first == "mem" else " hidden"}><div class=jtabs role=group aria-label="Time window">{jobs_tabs}</div>{jobs_views}
 <p class=note style="margin-top:10px">Tap a group to see its scripts and the Claude session folder that started each one. Tracked since {e(tfirst or "now")}.</p></div>
 </div></div></div></div></section>
@@ -1264,7 +1265,7 @@ details.storagebox{{font-size:13px}} details.storagebox>.c{{border:0;padding:8px
 <section class=panel id=p-how role=tabpanel><div class=inner>
 <div class=en><p class=kick>What is measured, and what is not</p><h2 class=big>How this <em>works</em></h2></div>
 <div class="c en howc" style="--n:1"><ul>
-<li><b>Every minute</b> a background job reads macOS figures (<code>vm_stat</code>, <code>sysctl</code>, <code>ps</code>) into <code>~/memlog/</code>{', copied to Google Drive every 15 minutes' if cfg.get('drive_backup') else ''}: memory in use, memory on disk, memory and processor share per app, the scripts Claude runs with each one&#x27;s memory and processor share, and processor load. Nothing is sent anywhere else.</li>
+<li><b>Every minute</b> a background job reads macOS figures (<code>vm_stat</code>, <code>sysctl</code>, <code>ps</code>) into <code>~/memlog/</code>{', copied to Google Drive every 15 minutes' if cfg.get('drive_backup') else ''}: memory in use, memory on disk, memory and processor share per app, the scripts Claude runs with each one&#x27;s memory and processor share, and processor load. Your readings are sent nowhere else. When online, this page loads its two fonts from Google Fonts.</li>
 <li><b>Memory needed</b> is memory in use plus memory parked on disk (swap). Swap can keep old data from hours earlier, so this can overstate the real need; the minutes the Mac was actively moving memory to disk are shown separately as the drops on the Memory &amp; processors chart.</li>
 <li><b>Working hours or all hours:</b> all recorded hours are the default. Time the Mac is off or asleep is never counted. New swap, disk and network intervals are unknown after a restart, a gap or a counter reset; older records may have represented an unknown interval as zero. Storage history always covers all recorded hours.</li>
 <li><b>The recommendation</b> is the busiest minute ever measured plus a quarter, rounded up to a size Macs come in. The budget pick is the smallest size that would have covered 99% of the selected minutes. Storage is what is in use now plus half again. The processor comparison checks whether the observed load was at or below each core count in 9 selected minutes of 10. It is not a prediction of performance on a different chip.</li>
@@ -1507,13 +1508,13 @@ def lesson_html(*, hours_txt, wm, TOTAL, work, wdays, fits, LADDER, peak_ever, p
                                  + (f"The load was at or below <b>{cpu['chip']}</b> in 9 minutes in 10; this is not a speed prediction. " if cpu["chip"] and cpu["up"] else
                                     f"The load was above {cpu['chip_b'][:-7]} in more than 1 minute in 10. " if cpu["up"] else
                                     "Its load was at or below that core count in 9 minutes in 10; this does not predict another chip’s speed. ")
-                                 + f"That is from {cd} {"working" if wm == "working minutes" else "calendar"} day{'s' if cd != 1 else ''}, so it is a first guess.",
+                                 + f"That is from {cd} {'working' if wm == 'working minutes' else 'calendar'} day{'s' if cd != 1 else ''}, so it is a first guess.",
                      "cores", {"rows": cpu["rows"], "pick": cpu["chip"] if cpu["up"] else 0}))
     steps = why + (proc + mem if first else mem + proc)
     steps.append(("#rec-disk", f"Storage: <b>{disk_used:.0f} GB</b> is in use now. Half again for growth makes "
                                f"{disk_used * 1.5:.0f} GB, so <b>{disk_txt}</b>.",
                   "disk", {"used": round(disk_used), "need": round(disk_used * 1.5), "cap": disk_rec, "label": disk_txt}))
-    steps.append(("#rec-days", f"I have measured {n_wd} of {WD_GOAL} {"working" if wm == "working minutes" else "calendar"} days so far. A busier week could change this, "
+    steps.append(("#rec-days", f"I have measured {n_wd} of {WD_GOAL} {'working' if wm == 'working minutes' else 'calendar'} days so far. A busier week could change this, "
                                "so keep me running.", "days", {"n": n_wd, "goal": WD_GOAL, "label": "working" if wm == "working minutes" else "calendar"}))
     mem_p = f"<b>{rec} GB</b> of memory" if rec > TOTAL else ""
     chip_p = f"a chip with <b>{cpu['chip_b']}</b>" if cpu["ok"] and cpu["up"] else ""
