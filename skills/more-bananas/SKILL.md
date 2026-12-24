@@ -9,7 +9,7 @@ A background job reads macOS memory figures once a minute and rebuilds a local p
 `~/Desktop/memory-report.html`, with animated buddy mascots. The page makes one case, from
 measurements: does this Mac have enough memory for the owner's real workload, and if not, how much is needed.
 
-Readings are not sent anywhere: everything lives in `~/memlog/` (readings as CSV, the page, settings). The open page loads its
+Readings are not sent anywhere unless `--drive-backup` is on: everything lives in `~/memlog/` (readings as CSV, the page, settings). The open page loads its
 two fonts from Google Fonts when online. Needs Python 3.9 or later.
 
 ## What the page shows (six screens, each fitting one laptop screen, answer first; scroll or swipe between them, and a long list inside a screen scrolls first)
